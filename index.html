@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Squeezo</title>
+<meta name="description" content="Free image and video compressor that runs in your browser. No uploads, no sign-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="announce" id="announce" role="status" hidden></div>
+<div class="maint" id="maint" role="alert" hidden>
+  <div class="maint-card"><h2>Back soon</h2><p id="maintmsg"></p></div>
+</div>
+
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="#top"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1020" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5"/></svg></span><span id="brandname">Squeezo</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="#tools">Tools</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+  </nav>
+</header>
+<!-- Ad slot: placement "top_banner" (filled from the admin panel) -->
+<div class="adslot" data-placement="top_banner" hidden></div>
+
+<main id="top">
+<section class="hero">
+  <span class="badge"><i></i>Free · No sign-up · No watermark</span>
+  <h1>Make files smaller. <span class="hl">Not worse.</span></h1>
+  <p class="lead">Compress images and videos right in your browser. Pick a level, add your files, save the result.</p>
+
+  <div class="bench" id="workbench">
+    <div class="tabs" role="tablist" aria-label="File type">
+      <button class="tab" role="tab" id="tab-img" aria-selected="true" aria-controls="panel-img" data-tab="img">Images</button>
+      <button class="tab" role="tab" id="tab-vid" aria-selected="false" aria-controls="panel-vid" data-tab="vid">Video</button>
+    </div>
+
+    <!-- IMAGES -->
+    <div id="panel-img" role="tabpanel" aria-labelledby="tab-img" class="cols">
+      <div class="main">
+        <label class="drop" id="imgdrop" for="imgfile">
+          <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg></span>
+          <strong><i class="mouse-only">Drop images here</i><i class="touch-only">Tap to add images</i></strong>
+          <span>JPG, PNG or WebP.<i class="mouse-only"> You can also paste from your clipboard.</i></span>
+          <span class="btn primary" style="margin-top:6px">Choose images</span>
+        </label>
+        <input class="sr" type="file" id="imgfile" accept="image/jpeg,image/png,image/webp" multiple>
+        <div class="row-actions"><button class="btn small" id="sample" type="button">Try a sample image</button><span class="note" id="imgmsg" role="status"></span></div>
+
+        <div id="imgresults" hidden class="main" style="flex:none">
+          <div class="summary">
+            <div><div class="note">Total size</div><b id="sumtxt">0 KB</b></div>
+            <span class="pill" id="sumpill">0% saved</span>
+            <div class="row-actions">
+              <button class="btn primary small" id="dlall" type="button">Save all as .zip</button>
+              <button class="btn quiet small" id="clear" type="button">Clear all</button>
+            </div>
+          </div>
+          <div class="list" id="imglist" aria-label="Images"></div>
+          <div id="cmpwrap" hidden class="main" style="flex:none">
+            <div class="cmp-head"><h3 id="cmptitle">Before and after</h3><span>Drag across the picture to compare</span></div>
+            <div class="cmp" id="cmp">
+              <img id="cmpa" alt="Original image" src="">
+              <img id="cmpb" class="top" alt="Compressed image" src="">
+              <div class="line"></div>
+              <input type="range" id="cmpr" min="0" max="100" value="50" aria-label="Comparison position">
+              <span class="knob"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+              <span class="tag l" id="taga">Original</span><span class="tag r" id="tagb">Compressed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side" aria-label="Image settings">
+        <h3>Settings</h3>
+        <div class="field">
+          <span class="lab" id="lvl-lab">Level</span>
+          <div class="seg" role="radiogroup" aria-labelledby="lvl-lab">
+            <input type="radio" name="lvl" id="lvl-s" value="s"><label for="lvl-s">Smallest</label>
+            <input type="radio" name="lvl" id="lvl-b" value="b" checked><label for="lvl-b">Balanced</label>
+            <input type="radio" name="lvl" id="lvl-q" value="q"><label for="lvl-q">Best quality</label>
+          </div>
+        </div>
+        <div class="field">
+          <div class="range-row"><label for="quality">Quality</label><output id="qout" for="quality">75%</output></div>
+          <input type="range" id="quality" min="30" max="100" value="75">
+          <div class="range-row note"><span>Smaller file</span><span>Sharper image</span></div>
+        </div>
+        <div class="field">
+          <label for="fmt">Output format</label>
+          <select class="inp" id="fmt">
+            <option value="same">Same as original</option>
+            <option value="jpeg">JPG</option>
+            <option value="webp">WebP</option>
+          </select>
+          <span class="hint" id="fmthint">WebP is usually the smallest. JPG works everywhere.</span>
+        </div>
+        <div class="field">
+          <label for="maxw">Max width (px)</label>
+          <input class="inp" id="maxw" type="text" inputmode="numeric" value="2400">
+          <span class="hint">Bigger images are scaled down to this width. Leave empty to keep the size.</span>
+        </div>
+        <p class="note">Location and camera details are removed from the saved copy. Your originals are never changed.</p>
+      </aside>
+    </div>
+
+    <!-- VIDEO -->
+    <div id="panel-vid" role="tabpanel" aria-labelledby="tab-vid" class="cols" hidden>
+      <div class="main">
+        <div class="warnbox" id="vunsup" hidden>This browser cannot compress video. Try the latest Chrome, Edge or Safari.</div>
+        <label class="drop" id="viddrop" for="vidfile">
+          <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM16 10l6-3v10l-6-3"/></svg></span>
+          <strong><i class="mouse-only">Drop a video here</i><i class="touch-only">Tap to add a video</i></strong>
+          <span>MP4, MOV or WebM, as long as your browser can play it.</span>
+          <span class="btn primary" style="margin-top:6px">Choose a video</span>
+        </label>
+        <input class="sr" type="file" id="vidfile" accept="video/*">
+        <div id="vidbody" hidden class="main" style="flex:none">
+          <div class="player"><video id="vprev" controls playsinline preload="metadata"></video></div>
+          <div class="meta"><div class="n" id="vname"></div><div class="s" id="vmeta"></div></div>
+          <div class="stats">
+            <div class="stat"><small>Original</small><b id="vorig">–</b></div>
+            <div class="stat hi"><small id="vtlab">Aiming for about</small><b id="vtarget">–</b></div>
+            <div class="stat"><small>Space saved</small><b id="vsaved">–</b></div>
+          </div>
+          <div id="vprog" hidden>
+            <div class="range-row note" style="margin-bottom:8px"><span id="vstatus">Compressing…</span><b id="vpct">0%</b></div>
+            <div class="bar" role="progressbar" aria-label="Compression progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="vbarwrap"><i id="vbar"></i></div>
+            <p class="note" style="margin-top:8px">Video is re-recorded in real time, so it takes about as long as the clip. Keep this tab open and visible.</p>
+          </div>
+          <div class="row-actions">
+            <button class="btn primary" id="vgo" type="button">Compress video</button>
+            <button class="btn" id="vcancel" type="button" hidden>Cancel</button>
+            <button class="btn" id="vsave" type="button" hidden>Save compressed video</button>
+          </div>
+          <p class="note" id="vmsg" role="status"></p>
+        </div>
+      </div>
+      <aside class="side" aria-label="Video settings">
+        <h3>Settings</h3>
+        <div class="field">
+          <label for="vpreset">Target size</label>
+          <select class="inp" id="vpreset">
+            <option value="16">WhatsApp · under 16 MB</option>
+            <option value="25">Email · under 25 MB</option>
+            <option value="10">Discord · under 10 MB</option>
+            <option value="custom">Custom size</option>
+          </select>
+        </div>
+        <div class="field" id="vcustomwrap" hidden>
+          <label for="vcustom">Custom size (MB)</label>
+          <input class="inp" id="vcustom" type="text" inputmode="decimal" value="20">
+        </div>
+        <div class="field">
+          <label for="vres">Resolution</label>
+          <select class="inp" id="vres">
+            <option value="orig">Keep original</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+          </select>
+        </div>
+        <label class="checkrow"><input type="checkbox" id="vnoaudio">Remove audio</label>
+        <p class="note">The result is saved as MP4 where your browser supports it, otherwise WebM. Longer clips at a small target size will look softer.</p>
+      </aside>
+    </div>
+  </div>
+  <!-- Ad slot: placement "below_tool" -->
+  <div class="adslot" data-placement="below_tool" hidden></div>
+</section>
+
+<section class="sec" id="tools">
+  <div class="sec-head">
+    <div><div class="eyebrow">All tools</div><h2>Everything for lighter files</h2></div>
+    <p>The small jobs that come before you send, upload or publish.</p>
+  </div>
+  <div class="grid" id="toolgrid"></div>
+</section>
+
+<section class="sec" id="how">
+  <div class="sec-head"><div><div class="eyebrow">How it works</div><h2>Three steps, about a minute</h2></div></div>
+  <div class="steps">
+    <div class="step"><span class="no">1</span><h3>Add your files</h3><p>Drop them in, browse for them, or paste an image from your clipboard.</p></div>
+    <div class="step"><span class="no">2</span><h3>Pick a level</h3><p>Choose smallest, balanced or best quality, then check the before and after view.</p></div>
+    <div class="step"><span class="no">3</span><h3>Save the result</h3><p>Save files one at a time, or get every image in a single zip.</p></div>
+  </div>
+</section>
+
+<!-- Ad slot: placement "mid_page" -->
+<div class="adslot" data-placement="mid_page" hidden></div>
+
+<section class="sec" id="privacy">
+  <div class="privacy">
+    <div class="l">
+      <div class="eb"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Private by design</div>
+      <h2>Your files never leave your device</h2>
+      <p>Compression runs inside your browser, so nothing is uploaded to a server. Close the tab and it is gone.</p>
+    </div>
+    <div class="r">
+      <div class="pt"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B1020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></i>No uploads, files stay in your browser</div>
+      <div class="pt"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B1020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></i>No account or email needed</div>
+      <div class="pt"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B1020" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg></i>Originals are never changed</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="sec-head" style="justify-content:center;text-align:center"><div><div class="eyebrow">FAQ</div><h2>Questions people ask</h2></div></div>
+  <div class="faq" id="faqlist">
+    <details><summary>Is it really free?</summary><p>Yes. No account, no watermark and no limit on how many files you compress.</p></details>
+    <details><summary>Will my photos and videos look worse?</summary><p>Balanced mode removes detail your eyes rarely notice. Use the before and after view to compare, then move the quality slider until it looks right. If a compressed file would end up larger than the original, Squeezo keeps your original.</p></details>
+    <details><summary>Which formats work?</summary><p>Images: JPG, PNG and WebP. Video: whatever your browser can play, usually MP4, MOV and WebM. iPhone HEIC photos are not supported in most browsers yet, so export them as JPG first.</p></details>
+    <details><summary>Why does video take as long as the clip?</summary><p>The browser plays the video and records it again at a lower bitrate. That runs in real time, and it keeps your file on your device. Keep the tab open and visible while it works.</p></details>
+    <details><summary>Why did my PNG barely shrink?</summary><p>PNG is lossless, so quality settings do not apply. Lower the max width, or switch the output format to WebP or JPG for much smaller files. Transparent areas turn white in JPG.</p></details>
+    <details><summary>Do you keep my files?</summary><p>No. Files are processed on your device and are never sent to us.</p></details>
+  </div>
+</section>
+</main>
+</div>
+
+<!-- Ad slot: placement "footer" -->
+<div class="wrap" style="padding-bottom:8px"><div class="adslot" data-placement="footer" hidden></div></div>
+<footer>
+  <div class="wrap foot">
+    <span><b style="font-family:var(--font-display);color:var(--fg)">Squeezo</b> · <span id="foottext">Free tools for lighter files.</span></span>
+    <nav aria-label="Footer"><a href="#tools">Tools</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a><a id="contactlink" href="#" hidden>Contact</a></nav>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" hidden></div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
